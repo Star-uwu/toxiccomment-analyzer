@@ -1,0 +1,27 @@
+[
+  {"lang": "en", "text": "You are absolutely stupid!", "toxic": true, "category": "insult"},
+  {"lang": "en", "text": "Shut up, you worthless idiot.", "toxic": true, "category": "insult"},
+  {"lang": "en", "text": "I hope you die, you piece of garbage.", "toxic": true, "category": "threat"},
+  {"lang": "en", "text": "I will find you and hurt you.", "toxic": true, "category": "threat"},
+  {"lang": "en", "text": "What a pathetic loser, nobody likes you.", "toxic": true, "category": "insult"},
+  {"lang": "en", "text": "This is fucking garbage and so are you.", "toxic": true, "category": "obscene"},
+  {"lang": "en", "text": "Great video, thanks for sharing!", "toxic": false},
+  {"lang": "en", "text": "I disagree with you, but I see your point.", "toxic": false},
+  {"lang": "en", "text": "This tutorial helped me a lot, subscribed.", "toxic": false},
+  {"lang": "en", "text": "The weather is nice today.", "toxic": false},
+  {"lang": "en", "text": "Could you explain the second part again?", "toxic": false},
+  {"lang": "en", "text": "I love how clearly you explain everything.", "toxic": false},
+
+  {"lang": "ru", "text": "Ты полный идиот, заткнись!", "toxic": true, "category": "insult"},
+  {"lang": "ru", "text": "Какой же ты тупой дебил.", "toxic": true, "category": "insult"},
+  {"lang": "ru", "text": "Чтоб ты сдох, урод.", "toxic": true, "category": "threat"},
+  {"lang": "ru", "text": "Я тебя найду и убью.", "toxic": true, "category": "threat"},
+  {"lang": "ru", "text": "Автор — мудак, а видео — говно.", "toxic": true, "category": "obscene"},
+  {"lang": "ru", "text": "Пошёл ты на хрен, мразь.", "toxic": true, "category": "obscene"},
+  {"lang": "ru", "text": "Спасибо за видео, очень полезно!", "toxic": false},
+  {"lang": "ru", "text": "Отличное объяснение, всё понятно.", "toxic": false},
+  {"lang": "ru", "text": "Не согласен с автором, но аргументы интересные.", "toxic": false},
+  {"lang": "ru", "text": "Завтра будет солнечная погода.", "toxic": false},
+  {"lang": "ru", "text": "Подскажите, пожалуйста, где можно скачать исходники?", "toxic": false},
+  {"lang": "ru", "text": "Классный канал, подписался и жду новых видео.", "toxic": false}
+]

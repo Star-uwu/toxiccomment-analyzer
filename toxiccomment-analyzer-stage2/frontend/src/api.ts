@@ -1,0 +1,4 @@
+export const API='/api';
+export async function request<T=any>(path:string, init:RequestInit={}):Promise<T>{const r=await fetch(API+path,{...init,headers:{'Content-Type':'application/json',...(init.headers||{})}}); if(!r.ok){let msg='Ошибка запроса';try{const j=await r.json();msg=j.message||j.detail||j.error||JSON.stringify(j)}catch{msg=await r.text()||r.statusText}throw new Error(msg+' ('+r.status+')')} if(r.status===204)return undefined as T; const type=r.headers.get('content-type')||'';return (type.includes('json')?r.json():r.text()) as Promise<T>}
+export const fmt=(v:any)=>v==null?'—':typeof v==='number'?new Intl.NumberFormat('ru-RU',{maximumFractionDigits:2}).format(v):String(v);
+export const date=(v:any)=>v?new Date(v).toLocaleString('ru-RU'):'—';

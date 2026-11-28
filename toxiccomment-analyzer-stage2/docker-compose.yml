@@ -1,0 +1,47 @@
+# ToxicComment Analyzer: PostgreSQL + ML-сервис + backend (frontend добавляется на следующем этапе).
+# Запуск: cp .env.example .env  (заполнить пароль)  →  docker compose up --build
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-toxiccomment}
+      POSTGRES_USER: ${POSTGRES_USER:-toxic}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Задайте POSTGRES_PASSWORD в файле .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  ml-service:
+    build: ./ml-service
+    environment:
+      MODEL_NAME: ${MODEL_NAME:-unitary/multilingual-toxic-xlm-roberta}
+      TOXICITY_THRESHOLD: ${TOXICITY_THRESHOLD:-0.5}
+      DECLARED_LANGUAGES: ${DECLARED_LANGUAGES:-en,ru}
+    volumes:
+      - hf_cache:/models        # кэш модели: скачивается один раз
+    expose:
+      - "8000"                  # наружу не публикуется: доступен только backend'у
+
+  backend:
+    build: ./backend
+    depends_on:
+      postgres:
+        condition: service_healthy
+      ml-service:
+        condition: service_started   # backend стартует, пока модель ещё грузится; /api/health покажет DEGRADED
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-toxiccomment}
+      DB_USER: ${POSTGRES_USER:-toxic}
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      ML_SERVICE_URL: http://ml-service:8000
+      YOUTUBE_API_KEY: ${YOUTUBE_API_KEY:-}
+    ports:
+      - "${BACKEND_PORT:-8080}:8080"   # Swagger: http://localhost:8080/swagger-ui.html
+
+volumes:
+  pgdata:
+  hf_cache:

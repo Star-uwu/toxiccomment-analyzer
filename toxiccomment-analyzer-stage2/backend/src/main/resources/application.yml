@@ -1,0 +1,35 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: toxiccomment-backend
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/toxiccomment}
+    username: ${DB_USER:toxic}
+    password: ${DB_PASSWORD:}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: none          # схему ведёт только Flyway
+    properties:
+      hibernate.jdbc.time_zone: UTC
+  flyway:
+    enabled: true
+
+app:
+  ml:
+    base-url: ${ML_SERVICE_URL:http://localhost:8000}
+    connect-timeout: 3s
+    read-timeout: 180s
+  youtube:
+    api-key: ${YOUTUBE_API_KEY:}
+    base-url: https://www.googleapis.com/youtube/v3
+    default-max-comments: 200
+    max-comments-limit: 1000
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+  api-docs:
+    path: /v3/api-docs

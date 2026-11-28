@@ -16,7 +16,7 @@ services:
       retries: 10
 
   ml-service:
-    build: ./ml-service
+    build: ../ml-service/ml-service
     environment:
       MODEL_NAME: ${MODEL_NAME:-unitary/multilingual-toxic-xlm-roberta}
       TOXICITY_THRESHOLD: ${TOXICITY_THRESHOLD:-0.5}

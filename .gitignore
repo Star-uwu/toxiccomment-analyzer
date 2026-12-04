@@ -1,0 +1,19 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Python
+**/__pycache__/
+*.py[cod]
+
+# Dependencies
+**/node_modules/
+**/wheels/
+
+# Java build
+**/target/
+
+# IDE and temporary files
+.vscode/
+*.log

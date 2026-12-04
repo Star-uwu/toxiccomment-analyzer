@@ -1,5 +1,4 @@
-# ToxicComment Analyzer: PostgreSQL + ML-сервис + backend (frontend добавляется на следующем этапе).
-# Запуск: cp .env.example .env  (заполнить пароль)  →  docker compose up --build
+# ToxicComment Analyzer: Frontend + PostgreSQL + ML service + Spring Boot API.
 services:
   postgres:
     image: postgres:16-alpine
@@ -22,9 +21,9 @@ services:
       TOXICITY_THRESHOLD: ${TOXICITY_THRESHOLD:-0.5}
       DECLARED_LANGUAGES: ${DECLARED_LANGUAGES:-en,ru}
     volumes:
-      - hf_cache:/models        # кэш модели: скачивается один раз
+      - hf_cache:/models
     expose:
-      - "8000"                  # наружу не публикуется: доступен только backend'у
+      - "8000"
 
   backend:
     build: ./backend
@@ -32,7 +31,7 @@ services:
       postgres:
         condition: service_healthy
       ml-service:
-        condition: service_started   # backend стартует, пока модель ещё грузится; /api/health покажет DEGRADED
+        condition: service_started
     environment:
       DB_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-toxiccomment}
       DB_USER: ${POSTGRES_USER:-toxic}
@@ -40,7 +39,20 @@ services:
       ML_SERVICE_URL: http://ml-service:8000
       YOUTUBE_API_KEY: ${YOUTUBE_API_KEY:-}
     ports:
-      - "${BACKEND_PORT:-8080}:8080"   # Swagger: http://localhost:8080/swagger-ui.html
+      - "${BACKEND_PORT:-8080}:8080"
+
+  frontend:
+    build: ./frontend
+    depends_on:
+      backend:
+        condition: service_started
+    ports:
+      - "${FRONTEND_PORT:-3000}:80"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1/health || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
 
 volumes:
   pgdata:

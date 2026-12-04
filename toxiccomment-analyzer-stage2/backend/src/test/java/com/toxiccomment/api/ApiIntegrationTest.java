@@ -1,5 +1,5 @@
 package com.toxiccomment.api;
-
+import static org.mockito.Mockito.doThrow;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
 import static org.mockito.ArgumentMatchers.anyList;
@@ -34,7 +34,7 @@ import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
-
+import static org.mockito.Mockito.doThrow;
 /**
  * Сквозные тесты: настоящие контроллеры, сервисы, Flyway-миграция и JPA (H2).
  * Подменены только внешние системы: ML-сервис и YouTube API.
@@ -110,7 +110,7 @@ class ApiIntegrationTest {
                 .andExpect(jsonPath("$.recentToxic[0].text").value("You are absolutely stupid!"))
                 .andExpect(jsonPath("$.timeline.length()").value(1));
     }
-
+./start.sh./start.sh
     @Test
     void commentDetails_areAvailableById_and404ForUnknown() throws Exception {
         when(ml.predict("hello")).thenReturn(pred(false, 0.02));
@@ -301,19 +301,28 @@ class ApiIntegrationTest {
         assertThat(commentRepository.count()).isZero();
     }
 
-    @Test
-    void youtube_videoNotFound_returns404_andQuota_returns429() throws Exception {
-        when(yt.isConfigured()).thenReturn(true);
-        when(yt.fetchVideo(VIDEO_ID)).thenThrow(ApiException.videoNotFound());
-        mvc.perform(post("/api/youtube/analyze").contentType(MediaType.APPLICATION_JSON).content("{\"url\":\"" + VIDEO_ID + "\"}"))
-                .andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.code").value("VIDEO_NOT_FOUND"));
+   @Test
+void youtube_videoNotFound_returns404_andQuota_returns429() throws Exception {
+    when(yt.isConfigured()).thenReturn(true);
 
-        when(yt.fetchVideo(VIDEO_ID)).thenThrow(ApiException.quotaExceeded());
-        mvc.perform(post("/api/youtube/analyze").contentType(MediaType.APPLICATION_JSON).content("{\"url\":\"" + VIDEO_ID + "\"}"))
-                .andExpect(status().isTooManyRequests())
-                .andExpect(jsonPath("$.code").value("YOUTUBE_QUOTA_EXCEEDED"));
-    }
+    doThrow(ApiException.videoNotFound())
+            .when(yt).fetchVideo(VIDEO_ID);
+
+    mvc.perform(post("/api/youtube/analyze")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("{\"url\":\"" + VIDEO_ID + "\"}"))
+            .andExpect(status().isNotFound())
+            .andExpect(jsonPath("$.code").value("VIDEO_NOT_FOUND"));
+
+    doThrow(ApiException.quotaExceeded())
+            .when(yt).fetchVideo(VIDEO_ID);
+
+    mvc.perform(post("/api/youtube/analyze")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("{\"url\":\"" + VIDEO_ID + "\"}"))
+            .andExpect(status().isTooManyRequests())
+            .andExpect(jsonPath("$.code").value("YOUTUBE_QUOTA_EXCEEDED"));
+}
 
     // ---------- Demo ----------
 
